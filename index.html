@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重要事务记录 - 高效任务管理</title>
+    <link rel="stylesheet" href="https://unpkg.com/tdesign-react@1.12.0/dist/tdesign.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/tdesign-react@1.12.0/dist/tdesign-react.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            color: #1d2129;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0052d9 0%, #a855f7 100%);
+        }
+        
+        .task-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 82, 217, 0.15);
+        }
+        
+        .urgent-task {
+            border-left: 4px solid #e34d59;
+        }
+        
+        .high-priority {
+            border-left: 4px solid #ed7b2f;
+        }
+        
+        .medium-priority {
+            border-left: 4px solid #ffb400;
+        }
+        
+        .low-priority {
+            border-left: 4px solid #00a870;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0052d9 0%, #a855f7 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .tasks-section {
+            margin: 40px 0;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0052d9;
+        }
+        
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .urgent-badge { background: #ffe6e6; color: #e34d59; }
+        .high-badge { background: #fff2e6; color: #ed7b2f; }
+        .medium-badge { background: #fff7e6; color: #ffb400; }
+        .low-badge { background: #e6f7f0; color: #00a870; }
+        
+        .reminder-section {
+            background: linear-gradient(135deg, #f8faff 0%, #f5f0ff 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin: 40px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            border-top: 1px solid #e5e5e5;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { Card, Button, Tag, Space, Statistic, Typography, Alert } = tdesign;
+        
+        // 示例数据
+        const tasks = [
+            {
+                id: '1',
+                title: '完成项目报告',
+                description: '准备季度项目总结报告，包括数据分析和建议',
+                priority: 'urgent',
+                dueDate: '2024-02-08',
+                reminderTime: '2024-02-08T09:00:00',
+                completed: false,
+                category: '工作'
+            },
+            {
+                id: '2',
+                title: '团队会议',
+                description: '每周团队进度同步会议',
+                priority: 'high',
+                dueDate: '2024-02-07',
+                reminderTime: '2024-02-07T14:30:00',
+                completed: false,
+                category: '会议'
+            },
+            {
+                id: '3',
+                title: '学习新技术',
+                description: '学习React最新特性并完成练习项目',
+                priority: 'medium',
+                dueDate: '2024-02-15',
+                reminderTime: '2024-02-10T19:00:00',
+                completed: false,
+                category: '学习'
+            },
+            {
+                id: '4',
+                title: '健身计划',
+                description: '完成本周的健身计划，包括有氧和力量训练',
+                priority: 'low',
+                dueDate: '2024-02-09',
+                reminderTime: '2024-02-09T18:00:00',
+                completed: true,
+                category: '健康'
+            }
+        ];
+        
+        const reminders = [
+            {
+                id: '1',
+                taskId: '1',
+                title: '完成项目报告',
+                time: '2024-02-08T09:00:00',
+                active: true
+            },
+            {
+                id: '2',
+                taskId: '2',
+                title: '团队会议',
+                time: '2024-02-07T14:30:00',
+                active: true
+            }
+        ];
+        
+        const TaskCard = ({ task }) => {
+            const getPriorityBadge = (priority) => {
+                switch (priority) {
+                    case 'urgent': return { class: 'urgent-badge', text: '紧急' };
+                    case 'high': return { class: 'high-badge', text: '高优先级' };
+                    case 'medium': return { class: 'medium-badge', text: '中等优先级' };
+                    case 'low': return { class: 'low-badge', text: '低优先级' };
+                    default: return { class: 'medium-badge', text: priority };
+                }
+            };
+            
+            const priority = getPriorityBadge(task.priority);
+            const isOverdue = new Date(task.dueDate) < new Date() && !task.completed;
+            
+            return React.createElement(Card, {
+                className: `task-card ${task.priority === 'urgent' ? 'urgent-task' : 
+                    task.priority === 'high' ? 'high-priority' :
+                    task.priority === 'medium' ? 'medium-priority' : 'low-priority'}`,
+                title: React.createElement('div', { 
+                    className: 'flex items-center justify-between' 
+                }, [
+                    React.createElement('span', { 
+                        className: `text-lg font-semibold ${task.completed ? 'line-through text-gray-500' : 'text-gray-900'}`,
+                        key: 'title'
+                    }, task.title),
+                    isOverdue && !task.completed ? React.createElement('span', {
+                        className: 'priority-badge urgent-badge',
+                        key: 'overdue'
+                    }, '逾期') : null
+                ]),
+                actions: React.createElement(Space, { key: 'actions' }, [
+                    task.reminderTime && React.createElement('span', {
+                        className: 'text-sm text-gray-600',
+                        key: 'reminder'
+                    }, `提醒: ${new Date(task.reminderTime).toLocaleTimeString('zh-CN', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    })}`),
+                    React.createElement('span', {
+                        className: 'text-sm text-gray-500',
+                        key: 'category'
+                    }, task.category)
+                ])
+            }, React.createElement('div', { className: 'space-y-3' }, [
+                React.createElement('div', { 
+                    className: 'text-gray-600',
+                    key: 'desc'
+                }, task.description),
+                React.createElement('div', { 
+                    className: 'flex flex-wrap gap-2',
+                    key: 'tags'
+                }, [
+                    React.createElement('span', {
+                        className: `priority-badge ${priority.class}`,
+                        key: 'priority'
+                    }, priority.text),
+                    React.createElement('span', {
+                        className: 'priority-badge',
+                        style: { background: '#e6f3ff', color: '#0052d9' },
+                        key: 'date'
+                    }, `截止: ${new Date(task.dueDate).toLocaleDateString('zh-CN')}`)
+                ])
+            ]));
+        };
+        
+        const App = () => {
+            const urgentTasks = tasks.filter(t => t.priority === 'urgent' && !t.completed);
+            const todayTasks = tasks.filter(t => 
+                !t.completed && 
+                new Date(t.dueDate).toDateString() === new Date().toDateString()
+            );
+            const activeReminders = reminders.filter(r => r.active);
+            
+            return React.createElement('div', { className: 'min-h-screen' }, [
+                // 头部
+                React.createElement('header', { 
+                    className: 'header',
+                    key: 'header'
+                }, [
+                    React.createElement('div', { 
+                        className: 'container',
+                        key: 'header-content'
+                    }, [
+                        React.createElement('h1', { 
+                            className: 'text-4xl font-bold mb-4',
+                            key: 'title'
+                        }, '重要事务记录系统'),
+                        React.createElement('p', { 
+                            className: 'text-xl opacity-90',
+                            key: 'subtitle'
+                        }, '高效管理您的关键任务与提醒事项')
+                    ])
+                ]),
+                
+                // 主要内容
+                React.createElement('main', { 
+                    className: 'container',
+                    key: 'main'
+                }, [
+                    // 统计信息
+                    React.createElement('div', { 
+                        className: 'stats-grid',
+                        key: 'stats'
+                    }, [
+                        React.createElement('div', { 
+                            className: 'stat-card',
+                            key: 'total'
+                        }, [
+                            React.createElement('div', { 
+                                className: 'text-3xl font-bold text-blue-600 mb-2',
+                                key: 'number'
+                            }, tasks.length),
+                            React.createElement('div', { 
+                                className: 'text-gray-600',
+                                key: 'label'
+                            }, '总任务数')
+                        ]),
+                        React.createElement('div', { 
+                            className: 'stat-card',
+                            key: 'pending'
+                        }, [
+                            React.createElement('div', { 
+                                className: 'text-3xl font-bold text-orange-600 mb-2',
+                                key: 'number'
+                            }, tasks.filter(t => !t.completed).length),
+                            React.createElement('div', { 
+                                className: 'text-gray-600',
+                                key: 'label'
+                            }, '待完成任务')
+                        ]),
+                        React.createElement('div', { 
+                            className: 'stat-card',
+                            key: 'urgent'
+                        }, [
+                            React.createElement('div', { 
+                                className: 'text-3xl font-bold text-red-600 mb-2',
+                                key: 'number'
+                            }, urgentTasks.length),
+                            React.createElement('div', { 
+                                className: 'text-gray-600',
+                                key: 'label'
+                            }, '紧急任务')
+                        ]),
+                        React.createElement('div', { 
+                            className: 'stat-card',
+                            key: 'today'
+                        }, [
+                            React.createElement('div', { 
+                                className: 'text-3xl font-bold text-purple-600 mb-2',
+                                key: 'number'
+                            }, todayTasks.length),
+                            React.createElement('div', { 
+                                className: 'text-gray-600',
+                                key: 'label'
+                            }, '今日任务')
+                        ])
+                    ]),
+                    
+                    // 提醒区域
+                    activeReminders.length > 0 && React.createElement('div', { 
+                        className: 'reminder-section',
+                        key: 'reminders'
+                    }, [
+                        React.createElement('h2', { 
+                            className: 'section-title',
+                            key: 'reminder-title'
+                        }, '🔔 活动提醒'),
+                        ...activeReminders.map(reminder => 
+                            React.createElement(Alert, {
+                                theme: 'warning',
+                                key: reminder.id,
+                                message: `${reminder.title} - ${new Date(reminder.time).toLocaleString('zh-CN')}`
+                            })
+                        )
+                    ]),
+                    
+                    // 今日任务
+                    React.createElement('section', { 
+                        className: 'tasks-section',
+                        key: 'today-tasks'
+                    }, [
+                        React.createElement('h2', { 
+                            className: 'section-title',
+                            key: 'today-title'
+                        }, '📅 今日任务'),
+                        ...todayTasks.map(task => 
+                            React.createElement(TaskCard, { 
+                                task: task, 
+                                key: task.id 
+                            })
+                        )
+                    ]),
+                    
+                    // 紧急任务
+                    urgentTasks.length > 0 && React.createElement('section', { 
+                        className: 'tasks-section',
+                        key: 'urgent-tasks'
+                    }, [
+                        React.createElement('h2', { 
+                            className: 'section-title',
+                            key: 'urgent-title'
+                        }, '⚠️ 紧急任务'),
+                        ...urgentTasks.map(task => 
+                            React.createElement(TaskCard, { 
+                                task: task, 
+                                key: task.id 
+                            })
+                        )
+                    ]),
+                    
+                    // 所有任务
+                    React.createElement('section', { 
+                        className: 'tasks-section',
+                        key: 'all-tasks'
+                    }, [
+                        React.createElement('h2', { 
+                            className: 'section-title',
+                            key: 'all-title'
+                        }, '📋 所有任务'),
+                        ...tasks.map(task => 
+                            React.createElement(TaskCard, { 
+                                task: task, 
+                                key: task.id 
+                            })
+                        )
+                    ])
+                ]),
+                
+                // 页脚
+                React.createElement('footer', { 
+                    className: 'footer',
+                    key: 'footer'
+                }, '重要事务记录系统 © 2024 - 让任务管理更高效')
+            ]);
+        };
+        
+        ReactDOM.render(React.createElement(App), document.getElementById('root'));
+    </script>
+</body>
+</html>
